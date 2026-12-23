@@ -8,7 +8,7 @@ A **local directory** with these four required files. CSV is UTF-8 (optional BOM
 | `decisions.csv` | `target_group,subject_id,decision`; decision is `Deny` or `Approve` |
 | `before.csv`, `after.csv` | `target_group,parent_id,member_id,member_type`; member_type is `user` or `group` |
 
-Use ISO timestamps with offsets, e.g. `2026-03-11T09:00:00Z`. The before capture must precede application; the after capture must strictly follow it. Use the actual **application** time, not the reviewer's decision time. Use a separate bundle for each application batch. There is no freshness guarantee after the final timestamp.
+Use ISO timestamps with offsets, e.g. `2026-03-11T09:00:00Z`. An offset like `+04:30` can also be written `+0430`. The before capture must precede application; the after capture must strictly follow it. Use the actual **application** time, not the reviewer's decision time. Use a separate bundle for each application batch. There is no freshness guarantee after the final timestamp.
 
 Every row repeats the target group to prevent accidentally mixing scopes. Membership edges point **from containing group to member**. Give immutable IDs from the same identity namespace across snapshots. A complete export must include all relevant direct and nested edges reachable from the root at its timestamp, **not just members denied by this review**. For an empty complete membership snapshot, keep its header and declare completeness only if absence really was captured. If exports are missing pages, group nesting was not expanded, or a dynamic rule was not materialized, mark the snapshot incomplete. The tool trusts your declarations; it does not infer completeness from the number of rows.
 

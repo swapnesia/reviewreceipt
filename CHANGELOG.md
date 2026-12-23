@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- Normalize compact UTC offsets such as +0430 before parsing so Python 3.10 and newer agree. Keep rejecting malformed offset minutes and seconds rather than silently correcting them.
+
 ## 0.1.0 · initial release candidate
 
 - Reject malformed UTC offset components instead of silently normalizing the recorded time. Invalid manifests identify the timestamp field; no receipt is emitted.

@@ -55,8 +55,17 @@ def _manifest(root):
             # fromisoformat normalizes e.g. +04:75 into a different valid offset.
             suffix = raw.partition("T")[2]
             offset = re.search(r"[+-](\d{2})(?::?(\d{2}))?(?::?(\d{2})(?:[.,]\d+)?)?$", suffix, re.ASCII)
-            if offset and (int(offset[1]) > 23 or any(int(x or 0) > 59 for x in offset.groups()[1:])):
-                raise ValueError()
+            if offset:
+                hour, minute, second = offset.groups()
+                if int(hour) > 23 or any(int(x or 0) > 59 for x in (minute, second)):
+                    raise ValueError()
+                # Python 3.10 only parses the extended spelling of UTC offsets.
+                spelling = offset.group()
+                if re.fullmatch(r"[+-][0-9]{4}(?:[0-9]{2})?", spelling):
+                    normalized = f"{spelling[0]}{hour}:{minute}"
+                    if second is not None:
+                        normalized += f":{second}"
+                    raw = raw[:-len(spelling)] + normalized
             instant = datetime.fromisoformat(raw[:-1] + "+00:00" if raw.endswith("Z") else raw)
             if instant.utcoffset() is None:
                 raise ValueError()

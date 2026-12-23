@@ -44,6 +44,19 @@ class Maintenance(unittest.TestCase):
                 self.assertEqual(r.returncode, 0, r.stderr)
                 self.assertIn("removed=1", r.stdout)
 
+    def test_compact_offsets_match_their_extended_spellings(self):
+        for compact, extended in (
+            ("+0430", "+04:30"), ("-032515", "-03:25:15"), ("+0000", "+00:00"),
+        ):
+            with self.subTest(compact=compact):
+                self.time(compact)
+                actual = self.run_cli()
+                self.time(extended)
+                canonical = self.run_cli()
+                self.assertEqual(actual.returncode, 0, actual.stderr)
+                self.assertEqual(canonical.returncode, 0, canonical.stderr)
+                self.assertEqual(actual.stdout, canonical.stdout)
+
     def test_row_errors_identify_column_without_field_values(self):
         for row, cue in (("finance-read,secret-id", "column 3 (decision): missing"),
                          ("finance-read, secret-id,Deny", "column 2 (subject_id): invalid"),

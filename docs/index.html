@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Read the same membership rows twice. Only the after snapshot’s coverage changes. Predict which denials still have enough evidence."><title>ReviewReceipt | Gone from the export. Gone from the group?</title><style>
+:root{color-scheme:dark;--ink:#f1edf7;--dim:#b9b6c8;--line:#444158;--accent:#d9c2ff}
+*{box-sizing:border-box}body{margin:0;background:#15151b;color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+main{max-width:50rem;margin:auto;padding:clamp(20px,5vw,66px) clamp(16px,4vw,36px)}header{border-bottom:1px solid var(--line);padding-bottom:1rem}
+.kicker,dt,.micro{font:600 .77rem/1.45 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--accent)}
+h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.07;letter-spacing:-.045em;max-width:23ch;margin:.75rem 0}
+.intro{color:var(--dim);max-width:62ch}h2{font-size:1.14rem;margin:1.8rem 0 .3rem}h3{font-size:1rem}
+article{border:1px solid var(--line);border-left:4px solid #9f83c7;border-radius:5px;margin:1rem 0;padding:1rem 1.2rem;background:#1c1c26}
+article h2{margin:.2rem 0}summary{color:var(--accent);cursor:pointer;font-weight:600;padding:.4rem 0}
+summary:focus-visible,pre:focus-visible{outline:2px solid #96e6d2;outline-offset:3px}pre{background:#101015;color:#def2df;border-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere;padding:1rem;font: .88rem/1.55 ui-monospace,monospace}
+aside{margin:1.5rem 0;color:var(--dim)}footer{border-top:1px solid var(--line);padding-top:1rem;color:var(--dim);font-size:.87rem}
+</style></head>
+<body><main><header><div class="kicker">ReviewReceipt / Access reviews</div><h1>Gone from the export. Gone from the group?</h1>
+<p class="intro">Read the same membership rows twice. Only the after snapshot’s coverage changes. Predict which denials still have enough evidence.</p></header><aside>From the repository root, use Python 3.10+. No install or account needed. On Windows use <code>py -3</code> if needed; on Unix <code>python3</code> also works.</aside>
+<article><div class="micro">Case 01</div><h2>Complete after snapshot</h2><p>All nested edges were captured.</p><pre><code>python -m reviewreceipt check examples/demo</code></pre><details><summary>Reveal the result</summary><p>User-01 has a before path and is absent from the complete after snapshot. User-02 lost a direct edge but is still present through shift-b.</p><pre><samp>ReviewReceipt | target group: finance-read
+Scope: group membership only
+removed        user-01 | present_before_absent_from_complete_after | before: finance-read &gt; user-01
+retained       user-02 | member_observed_after | after: finance-read &gt; shift-b &gt; user-02
+cannot_verify  user-03 | no_before_membership_observed | no observed path
+removed=1 | retained=1 | cannot_verify=1 | approved_skipped=1</samp></pre><p>Exit code: <strong>0</strong></p></details></article><article><div class="micro">Case 02</div><h2>Partial after snapshot</h2><p>Same rows; after_complete is false.</p><pre><code>python -m reviewreceipt check examples/partial-after</code></pre><details><summary>Reveal the result</summary><p>Now absence cannot establish that user-01 left. The observed path to user-02 still establishes membership even with a partial snapshot.</p><pre><samp>ReviewReceipt | target group: finance-read
+Scope: group membership only
+cannot_verify  user-01 | after_coverage_incomplete | before: finance-read &gt; user-01
+retained       user-02 | member_observed_after | after: finance-read &gt; shift-b &gt; user-02
+cannot_verify  user-03 | after_coverage_incomplete | no observed path
+removed=0 | retained=1 | cannot_verify=2 | approved_skipped=1</samp></pre><p>Exit code: <strong>0</strong></p></details></article><h2>What this does not prove</h2><p>A group membership receipt is not a claim about application access. A complete snapshot is an input promise, not something this tool can observe.</p><h2>Try it on your own evidence</h2><p>Review the retained witness path before accepting remediation. Mark incomplete exports partial instead of reporting a removal.</p>
+<footer>Synthetic fixtures · Recorded CLI output, not a live service · Works offline</footer></main></body></html>

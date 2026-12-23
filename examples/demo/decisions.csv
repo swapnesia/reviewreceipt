@@ -1,0 +1,5 @@
+target_group,subject_id,decision
+finance-read,user-01,Deny
+finance-read,user-02,Deny
+finance-read,user-03,Deny
+finance-read,user-04,Approve

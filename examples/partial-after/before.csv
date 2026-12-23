@@ -1,0 +1,6 @@
+target_group,parent_id,member_id,member_type
+finance-read,finance-read,user-01,user
+finance-read,finance-read,user-02,user
+finance-read,finance-read,shift-b,group
+finance-read,shift-b,user-02,user
+finance-read,finance-read,user-04,user

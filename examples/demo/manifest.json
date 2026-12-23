@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "target_group": "finance-read",
+  "before_at": "2026-03-10T09:00:00Z",
+  "applied_at": "2026-03-10T12:00:00Z",
+  "after_at": "2026-03-11T09:00:00Z",
+  "before_complete": true,
+  "after_complete": true
+}

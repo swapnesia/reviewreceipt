@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "scope": "group_membership_only",
+  "manifest": {
+    "schema": 1,
+    "target_group": "finance-read",
+    "before_at": "2026-03-10T09:00:00Z",
+    "applied_at": "2026-03-10T12:00:00Z",
+    "after_at": "2026-03-11T09:00:00Z",
+    "before_complete": true,
+    "after_complete": true
+  },
+  "summary": {
+    "removed": 1,
+    "retained": 1,
+    "cannot_verify": 1
+  },
+  "approved_skipped": 1,
+  "receipts": [
+    {
+      "subject_id": "user-01",
+      "status": "removed",
+      "reason": "present_before_absent_from_complete_after",
+      "before_path": [
+        "finance-read",
+        "user-01"
+      ],
+      "after_path": null
+    },
+    {
+      "subject_id": "user-02",
+      "status": "retained",
+      "reason": "member_observed_after",
+      "before_path": [
+        "finance-read",
+        "user-02"
+      ],
+      "after_path": [
+        "finance-read",
+        "shift-b",
+        "user-02"
+      ]
+    },
+    {
+      "subject_id": "user-03",
+      "status": "cannot_verify",
+      "reason": "no_before_membership_observed",
+      "before_path": null,
+      "after_path": null
+    }
+  ]
+}

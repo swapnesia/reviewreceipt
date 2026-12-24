@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Make the bundle-error regression test independent of how Windows renders paths. Command behavior is unchanged.
+
 ## 0.2.0
 
 - Add `check --summary-only` for counts without IDs, membership paths or manifest details. Bundle errors omit input details in this mode; default reports and strict exit codes are unchanged.

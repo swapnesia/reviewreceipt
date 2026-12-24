@@ -1,6 +1,6 @@
 {
   "repository": "swapnesia/reviewreceipt",
-  "previous_version": "0.1.1",
-  "version": "0.2.0",
-  "notes": "Add --summary-only for reporting counts without IDs, membership paths or manifest details. Strict checks and full receipts are unchanged."
+  "previous_version": "0.2.0",
+  "version": "0.2.1",
+  "notes": "Fix the Windows regression test for bundle-error redaction without changing command behavior or report contents."
 }

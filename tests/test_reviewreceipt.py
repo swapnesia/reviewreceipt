@@ -86,11 +86,18 @@ class ReceiptTests(unittest.TestCase):
                 self.assertNotIn("removed=", out)
                 if form == "json":
                     self.assertEqual(set(json.loads(run.stdout)), {"error", "schema"})
-        (self.root / "manifest.json").unlink()
-        self.assertIn(str(self.root), self.cli().stderr)
-        run = self.cli("--summary-only")
-        self.assertEqual(run.returncode, 2)
-        self.assertNotIn(str(self.root), run.stderr)
+        with tempfile.TemporaryDirectory(prefix="reviewreceipt-private-") as temp:
+            missing = Path(temp) / "bundle"
+            cmd = [sys.executable, "-m", "reviewreceipt", "check", str(missing)]
+            full = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+            self.assertEqual(full.returncode, 2)
+            self.assertIn(Path(temp).name, full.stderr)
+            self.assertIn("manifest.json", full.stderr)
+
+            summary = subprocess.run(cmd + ["--summary-only"], cwd=ROOT, capture_output=True, text=True)
+            self.assertEqual(summary.returncode, 2)
+            self.assertEqual(summary.stdout, "")
+            self.assertEqual(summary.stderr, "Cannot verify bundle (run without --summary-only for details).\n")
 
     def test_nested_retained_even_after_direct_edge_disappears(self):
         row = self.rows()["user-02"]

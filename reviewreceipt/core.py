@@ -77,12 +77,32 @@ def _manifest(root):
     return data
 
 
+def _validate_header(name, header, fields):
+    if not header:
+        raise InputError(f"{name}: missing CSV header: expected {','.join(fields)}")
+    seen = set()
+    issues = []
+    for index, label in enumerate(header, 1):
+        if label not in fields:
+            if not issues:
+                issues.append(f"unexpected header at column {index}")
+        elif label in seen:
+            if not issues:
+                issues.append(f"column {index} repeats {label}")
+        else:
+            seen.add(label)
+    missing = [field for field in fields if field not in seen]
+    if missing:
+        issues.append("missing required columns: " + ", ".join(missing))
+    if issues:
+        raise InputError(f"{name}: " + "; ".join(issues))
+
+
 def _rows(path, fields):
     with path.open(encoding="utf-8-sig", newline="") as stream:
         table = csv.DictReader(stream, strict=True)
         try:
-            if not table.fieldnames or sorted(table.fieldnames) != sorted(fields):
-                raise InputError(f"{path.name}: expected CSV columns {','.join(fields)}")
+            _validate_header(path.name, table.fieldnames, fields)
             for row in table:
                 context = f"{path.name}:{table.line_num}"
                 if None in row:

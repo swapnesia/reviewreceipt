@@ -17,8 +17,8 @@ class Maintenance(unittest.TestCase):
         self.bundle = Path(tmp.name) / "example"
         shutil.copytree(BASE / "examples/demo", self.bundle)
 
-    def run_cli(self):
-        return subprocess.run([sys.executable, "-m", "reviewreceipt", "check", str(self.bundle)],
+    def run_cli(self, *args):
+        return subprocess.run([sys.executable, "-m", "reviewreceipt", "check", str(self.bundle), *args],
                               capture_output=True, text=True)
 
     def time(self, suffix):
@@ -69,3 +69,47 @@ class Maintenance(unittest.TestCase):
                 self.assertIn("decisions.csv:2:", r.stderr)
                 self.assertIn(cue, r.stderr)
                 self.assertNotIn("secret-id", r.stderr)
+
+    def test_csv_header_diagnostics_do_not_echo_unknown_input(self):
+        for header, expected in (
+            ("", "missing CSV header: expected target_group,subject_id,decision"),
+            ("decision,subject_id\n", "missing required columns: target_group"),
+            ("subject_id,target_group,target_group\n", "column 3 repeats target_group; missing required columns: decision"),
+            ("target_group,private-header,decision\n", "unexpected header at column 2; missing required columns: subject_id"),
+            ("subject_id,target_group,decision,private-header\n", "unexpected header at column 4"),
+        ):
+            with self.subTest(header=header):
+                (self.bundle / "decisions.csv").write_text(header)
+                run = self.run_cli()
+                self.assertEqual(run.returncode, 2)
+                self.assertEqual(run.stdout, "")
+                self.assertIn("decisions.csv: " + expected, run.stderr)
+                self.assertNotIn("private-header", run.stderr)
+
+    def test_header_only_reordered_columns_are_still_valid(self):
+        (self.bundle / "decisions.csv").write_text("decision,subject_id,target_group\n")
+        run = self.run_cli()
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertIn("No Deny decisions", run.stdout)
+
+    def test_header_errors_preserve_json_and_summary_redaction(self):
+        (self.bundle / "before.csv").write_text("member_type,private-header,member_type\n")
+        full = self.run_cli("--format", "json", "--strict")
+        self.assertEqual(full.returncode, 2)
+        self.assertEqual(full.stderr, "")
+        self.assertEqual(json.loads(full.stdout), {
+            "schema": 1,
+            "error": "Cannot verify bundle: before.csv: unexpected header at column 2; "
+                     "missing required columns: target_group, parent_id, member_id",
+        })
+        message = "Cannot verify bundle (run without --summary-only for details)."
+        for form in ("table", "json"):
+            with self.subTest(form=form):
+                run = self.run_cli("--summary-only", "--format", form, "--strict")
+                self.assertEqual(run.returncode, 2)
+                if form == "json":
+                    self.assertEqual(run.stderr, "")
+                    self.assertEqual(json.loads(run.stdout), {"schema": 1, "error": message})
+                else:
+                    self.assertEqual(run.stdout, "")
+                    self.assertEqual(run.stderr, message + "\n")

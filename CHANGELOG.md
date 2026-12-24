@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- CSV header errors now list missing required names and identify the first unexpected or repeated column by position without echoing unknown header text. Counts-only errors remain generic.
+
 ## 0.2.1
 
 - Make the bundle-error regression test independent of how Windows renders paths. Command behavior is unchanged.

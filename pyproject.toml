@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "reviewreceipt"
-version = "0.2.1"
+version = "0.2.2"
 license = {file = "LICENSE"}
 description = "Offline access-review receipts from group membership snapshots"
 readme = "README.md"

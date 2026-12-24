@@ -1,6 +1,6 @@
 # Evidence bundle, schema 1
 
-A **local directory** with these four required files. CSV is UTF-8 (optional BOM); use a header even for empty membership snapshots. Column order is flexible; extra, missing or duplicate headers are invalid. IDs are opaque, printable, case-sensitive and may include spaces internally; leading/trailing spaces, blank IDs and IDs longer than 256 characters are invalid.
+A **local directory** with these four required files. CSV is UTF-8 (optional BOM); use a header even for empty membership snapshots. Column order is flexible; extra, missing or duplicate headers are invalid. On a header error, the detailed diagnostic lists missing required names and locates the first unexpected or repeated column, numbered from 1. Unknown header text is not echoed. IDs are opaque, printable, case-sensitive and may include spaces internally; leading/trailing spaces, blank IDs and IDs longer than 256 characters are invalid.
 
 | File | Columns or keys |
 |---|---|

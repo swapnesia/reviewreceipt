@@ -18,4 +18,8 @@ Identical rows are harmless. Contradictory user/group types (including across sn
 
 `schema` identifies the report version. The input `manifest` is embedded. `summary` counts denied users, `approved_skipped` counts approved subjects, and each `receipts` entry contains a stable ID, a status, a reason, and one path (or `null`) per snapshot. IDs appear in full: sharing a report can disclose relationships. Invalid bundles produce a top-level `error`, exit 2, and no receipts. CSV parse errors identify the file and, when available, the line where the parser stopped. CLI syntax errors go to stderr, even if JSON was requested. Do not use a partial/error report as evidence. JSON preserves identifiers losslessly. In the table, identifiers containing separators are quoted, and characters unavailable in the terminal encoding are escaped.
 
+### Counts-only output
+
+With `--summary-only`, table output contains just the totals. JSON contains only `schema`, `scope`, `summary_only` (true), `summary` and `approved_skipped` on success. Both formats run the same checks; strict mode evaluates the full receipt internally. Invalid bundles return exit 2 with a generic error instead of echoing bundle paths or input data. Run without this flag in a private console for diagnostics. The flag does not change CLI syntax errors or what your shell or CI logs as command input.
+
 [Working bundle](../examples/demo/) · [Complete example output](../examples/expected.json)

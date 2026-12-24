@@ -48,6 +48,50 @@ class ReceiptTests(unittest.TestCase):
         self.assertEqual(run.returncode, 0)
         self.assertIn("removed=1 | retained=1 | cannot_verify=1", run.stdout)
 
+    def test_summary_only_omits_evidence_but_preserves_counts_and_strict_exit(self):
+        full = self.cli("--strict", "--format", "json")
+        report = json.loads(full.stdout)
+        for form in ("table", "json"):
+            with self.subTest(form=form):
+                run = self.cli("--strict", "--summary-only", "--format", form)
+                self.assertEqual(run.returncode, 1)
+                self.assertEqual(run.returncode, full.returncode)
+                self.assertEqual(run.stderr, "")
+                if form == "json":
+                    self.assertEqual(json.loads(run.stdout), {
+                        "schema": 1, "scope": "group_membership_only",
+                        "summary_only": True, "summary": report["summary"],
+                        "approved_skipped": report["approved_skipped"],
+                    })
+                else:
+                    self.assertEqual(run.stdout.splitlines(), [
+                        "removed=1 | retained=1 | cannot_verify=1 | approved_skipped=1",
+                    ])
+        self.write("decisions.csv", "target_group,subject_id,decision\nfinance-read,user-01,Deny\n")
+        self.assertEqual(self.cli("--strict", "--summary-only").returncode, 0)
+        self.write("decisions.csv", "target_group,subject_id,decision\n")
+        self.assertEqual(self.cli("--strict", "--summary-only").returncode, 1)
+
+    def test_summary_only_bad_bundle_does_not_echo_paths_or_manifest_keys(self):
+        secret = "private-duplicate-key"
+        self.write("manifest.json", '{"' + secret + '":1,"' + secret + '":2}')
+        self.assertIn(secret, self.cli().stderr)
+        for form in ("table", "json"):
+            with self.subTest(form=form):
+                run = self.cli("--summary-only", "--format", form)
+                self.assertEqual(run.returncode, 2)
+                out = run.stdout + run.stderr
+                self.assertNotIn(secret, out)
+                self.assertIn("run without --summary-only", out)
+                self.assertNotIn("removed=", out)
+                if form == "json":
+                    self.assertEqual(set(json.loads(run.stdout)), {"error", "schema"})
+        (self.root / "manifest.json").unlink()
+        self.assertIn(str(self.root), self.cli().stderr)
+        run = self.cli("--summary-only")
+        self.assertEqual(run.returncode, 2)
+        self.assertNotIn(str(self.root), run.stderr)
+
     def test_nested_retained_even_after_direct_edge_disappears(self):
         row = self.rows()["user-02"]
         self.assertEqual(row["before_path"], ["finance-read", "user-02"])

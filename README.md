@@ -58,6 +58,16 @@ An observed after path is enough to flag current membership; `retained` does not
 
 **Exit codes:** 0 = report produced; 1 = strict gate not met (unresolved or retained denial, or no denial); 2 = invalid input/command. A non-strict 0 does **not** mean every denial was removed.
 
+### Keep evidence out of CI output
+
+Add `--summary-only` when a job needs counts but should not print group names, subject IDs, paths or timestamps from the bundle:
+
+```console
+python -m reviewreceipt check examples/demo --strict --summary-only
+```
+
+The demo prints the same four totals shown above and exits 1 because some denials lack removal evidence. Use `--format json` for machine-readable counts. Summary mode does not change the strict gate or replace a full receipt. Check whether aggregate counts are appropriate for your audience before sharing them.
+
 ## Install or contribute
 
 No installation is required for the source quick start. Optional installation into your active virtual environment: `python -m pip install .`; then `reviewreceipt check examples/demo`. Installing from source normally needs build tools (`setuptools>=61` and `wheel`); the wheel itself has no runtime dependencies. Windows and Linux CI run the same tests:

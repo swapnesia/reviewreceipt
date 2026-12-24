@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+- Add `check --summary-only` for counts without IDs, membership paths or manifest details. Bundle errors omit input details in this mode; default reports and strict exit codes are unchanged.
+
 ## 0.1.1
 
 - Normalize compact UTC offsets such as +0430 before parsing so Python 3.10 and newer agree. Keep rejecting malformed offset minutes and seconds rather than silently correcting them.

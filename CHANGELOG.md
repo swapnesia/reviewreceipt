@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- Check multiple independent review bundles in one counts-only table or JSON report with `batch`. Each bundle must satisfy its own strict gate; an invalid or repeated directory produces no partial report. The single-bundle `check` command is unchanged.
+
 ## 0.2.2
 
 - CSV header errors now list missing required names and identify the first unexpected or repeated column by position without echoing unknown header text. Counts-only errors remain generic.

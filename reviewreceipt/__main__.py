@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 
 from . import __version__
+from .batch import BatchError, check_many, gate_met
 from .core import InputError, check
 
 
@@ -23,8 +24,30 @@ def _literal(identifier):
 
 
 def _summary_line(report):
-    counts = [f"{name}={count}" for name, count in report["summary"].items()]
-    return " | ".join([*counts, f"approved_skipped={report['approved_skipped']}"])
+    return _counts_line({**report["summary"], "approved_skipped": report["approved_skipped"]})
+
+
+def _counts_line(counts):
+    return " | ".join(f"{name}={count}" for name, count in counts.items())
+
+
+def _batch_command(args):
+    try:
+        batch = check_many(args.bundles)
+    except BatchError as exc:
+        if args.format == "json":
+            print(json.dumps({"schema": 1, "position": exc.position, "error": str(exc)}))
+        else:
+            print(f"Bundle {exc.position}: {exc}", file=sys.stderr)
+        return 2
+    if args.format == "json":
+        print(json.dumps(batch, indent=2))
+    else:
+        for row in batch["bundles"]:
+            state = "met" if row["gate_met"] else "not met"
+            print(f"Bundle {row['position']}: {state} | " + _counts_line(row["counts"]))
+        print("Totals: " + _counts_line(batch["totals"]))
+    return int(args.strict and not all(row["gate_met"] for row in batch["bundles"]))
 
 
 def main(argv=None):
@@ -36,7 +59,13 @@ def main(argv=None):
     chk.add_argument("--format", choices=("table", "json"), default="table")
     chk.add_argument("--summary-only", action="store_true", help="print counts without evidence or bundle details")
     chk.add_argument("--strict", action="store_true", help="exit 1 if no denials or not all denials have removal evidence")
+    batch = sub.add_parser("batch", help="check several local bundles independently; print counts only")
+    batch.add_argument("bundles", type=Path, nargs="+", help="one or more evidence directories, in report order")
+    batch.add_argument("--format", choices=("table", "json"), default="table")
+    batch.add_argument("--strict", action="store_true", help="require every bundle to meet its strict gate")
     args = parser.parse_args(argv)
+    if args.command == "batch":
+        return _batch_command(args)
     try:
         report = check(args.bundle)
     except (InputError, OSError) as exc:
@@ -73,8 +102,7 @@ def main(argv=None):
         if not report["receipts"]:
             lines.append("No Deny decisions to check.")
         _console("\n".join(lines), sys.stdout)
-    bad = not report["receipts"] or report["summary"]["retained"] or report["summary"]["cannot_verify"]
-    return 1 if args.strict and bad else 0
+    return int(args.strict and not gate_met(report["summary"]))
 
 
 if __name__ == "__main__":

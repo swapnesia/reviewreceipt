@@ -68,6 +68,18 @@ python -m reviewreceipt check examples/demo --strict --summary-only
 
 The demo prints the same four totals shown above and exits 1 because some denials lack removal evidence. Use `--format json` for machine-readable counts. Summary mode does not change the strict gate or replace a full receipt. Check whether aggregate counts are appropriate for your audience before sharing them.
 
+## Gate several reviews in one job
+
+Keep one directory per review group and application batch. To check several in one invocation without exposing their names or member IDs:
+
+```console
+python -m reviewreceipt batch examples/demo examples/partial-after --strict
+```
+
+The first input is `Bundle 1`, the second is `Bundle 2`. Each gets its own counts and strict result; a clean group cannot mask another group's unresolved denials or lack of denials. The example exits 1. For JSON use `--format json`. Without `--strict`, valid inputs return 0 even when a gate is not met.
+
+A malformed input invalidates the whole batch: exit 2, its position, and no partial totals. Run `check` privately on that directory for details. Totals count decisions across bundles, not unique people. Your shell or CI may still log the command arguments.
+
 ## Install or contribute
 
 No installation is required for the source quick start. Optional installation into your active virtual environment: `python -m pip install .`; then `reviewreceipt check examples/demo`. Installing from source normally needs build tools (`setuptools>=61` and `wheel`); the wheel itself has no runtime dependencies. Windows and Linux CI run the same tests:

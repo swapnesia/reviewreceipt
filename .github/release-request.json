@@ -1,6 +1,6 @@
 {
   "repository": "swapnesia/reviewreceipt",
-  "previous_version": "0.2.1",
-  "version": "0.2.2",
-  "notes": "Find CSV header mistakes by column position and see which required names are missing, without echoing unknown header text. Report contents, exit codes and counts-only redaction are unchanged."
+  "previous_version": "0.2.2",
+  "version": "0.3.0",
+  "notes": "Check several independent access reviews in one offline command. Batch reports show only per-bundle counts and totals, with a strict gate for each bundle. Invalid or repeated directories produce no partial report; single-bundle checks work as before."
 }

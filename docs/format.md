@@ -22,4 +22,10 @@ Identical rows are harmless. Contradictory user/group types (including across sn
 
 With `--summary-only`, table output contains just the totals. JSON contains only `schema`, `scope`, `summary_only` (true), `summary` and `approved_skipped` on success. Both formats run the same checks; strict mode evaluates the full receipt internally. Invalid bundles return exit 2 with a generic error instead of echoing bundle paths or input data. Run without this flag in a private console for diagnostics. The flag does not change CLI syntax errors or what your shell or CI logs as command input.
 
+### Batch counts
+
+`batch DIR [DIR ...] --format json` emits `schema: 1`, `scope: "group_membership_only"`, an ordered `bundles` array and `totals`. Every entry contains a 1-based `position`, a Boolean `gate_met` and `counts` with `removed`, `retained`, `cannot_verify` and `approved_skipped`. Directory names, witness paths, target groups and subject IDs are omitted. Counts still reveal aggregate information.
+
+The strict gate is evaluated **per bundle** even if subjects or groups occur in multiple bundles. An empty-denial bundle cannot pass. Counts add across entries; the tool does not infer distinct people or join graphs across input directories. A repeated resolved directory is rejected, but a separately copied bundle is separate input. For an invalid directory or bundle, the first error returns only `schema`, `position`, `error` and exit 2; there are no partial results. As with `check`, CLI syntax errors go to stderr.
+
 [Working bundle](../examples/demo/) · [Complete example output](../examples/expected.json)
